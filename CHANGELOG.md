@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `asc asset-placement-groups list` shows a size range in full (e.g. `1920x1280-3840x2560` for the search results asset) instead of only its smallest, and says which take images and which videos (`imageSizes`, `videoSizes`), over CLI and REST. → [docs](docs/features/asset-library/README.md)
+
 ---
 
 ## [0.19.2] - 2026-11-28
