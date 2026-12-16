@@ -66,6 +66,7 @@ struct VersionsCheckReadinessTests {
             isAdvertising: false, isGambling: false, isHealthOrWellnessTopics: false, isLootBox: false,
             isMessagingAndChat: false, isParentalControls: false, isAgeAssurance: false,
             isUnrestrictedWebAccess: false, isUserGeneratedContent: false, isSocialMedia: isSocialMedia,
+            isSharedLocation: false, isDatingAndRelationships: false,
             alcoholTobaccoOrDrugUseOrReferences: ContentIntensity.none, contests: ContentIntensity.none,
             gamblingSimulated: ContentIntensity.none, gunsOrOtherWeapons: ContentIntensity.none,
             medicalOrTreatmentInformation: ContentIntensity.none, profanityOrCrudeHumor: ContentIntensity.none,

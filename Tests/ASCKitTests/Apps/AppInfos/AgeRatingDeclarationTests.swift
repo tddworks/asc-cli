@@ -93,13 +93,17 @@ struct AgeRatingDeclarationTests {
     // MARK: - Unanswered questions
 
     /// A declaration with every questionnaire answer, and none of the optional overrides.
-    private func answered(socialMedia: Bool? = false, socialMediaAgeRestricted: Bool? = nil, gambling: Bool? = false) -> AgeRatingDeclaration {
+    private func answered(
+        socialMedia: Bool? = false, socialMediaAgeRestricted: Bool? = nil, gambling: Bool? = false,
+        sharedLocation: Bool? = false, datingAndRelationships: Bool? = false
+    ) -> AgeRatingDeclaration {
         AgeRatingDeclaration(
             id: "decl-1", appInfoId: "info-1",
             isAdvertising: false, isGambling: gambling, isHealthOrWellnessTopics: false, isLootBox: false,
             isMessagingAndChat: false, isParentalControls: false, isAgeAssurance: false,
             isUnrestrictedWebAccess: false, isUserGeneratedContent: false,
             isSocialMedia: socialMedia, isSocialMediaAgeRestricted: socialMediaAgeRestricted,
+            isSharedLocation: sharedLocation, isDatingAndRelationships: datingAndRelationships,
             alcoholTobaccoOrDrugUseOrReferences: ContentIntensity.none, contests: ContentIntensity.none,
             gamblingSimulated: ContentIntensity.none, gunsOrOtherWeapons: ContentIntensity.none,
             medicalOrTreatmentInformation: ContentIntensity.none, profanityOrCrudeHumor: ContentIntensity.none,
@@ -131,10 +135,19 @@ struct AgeRatingDeclarationTests {
         #expect(answered(socialMedia: true, socialMediaAgeRestricted: false).unansweredQuestions == [])
     }
 
+    @Test func `should name shared location when it is unanswered`() {
+        #expect(answered(sharedLocation: nil).unansweredQuestions == ["sharedLocation"])
+    }
+
+    @Test func `should name dating and relationships when it is unanswered`() {
+        #expect(answered(datingAndRelationships: nil).unansweredQuestions == ["datingAndRelationships"])
+    }
+
     @Test func `should name each question of a blank declaration by its App Store Connect attribute`() {
         #expect(AgeRatingDeclaration(id: "decl-1", appInfoId: "info-1").unansweredQuestions == [
             "advertising", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat",
             "parentalControls", "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "socialMedia",
+            "sharedLocation", "datingAndRelationships",
             "alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons",
             "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity",
             "sexualContentOrNudity", "horrorOrFearThemes", "matureOrSuggestiveThemes", "violenceCartoonOrFantasy",

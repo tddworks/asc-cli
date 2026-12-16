@@ -160,6 +160,8 @@ extension AgeRatingDeclaration {
             ("userGeneratedContent", isUserGeneratedContent != nil),
             ("socialMedia", isSocialMedia != nil),
             ("socialMediaAgeRestricted", isSocialMedia != true || isSocialMediaAgeRestricted != nil),
+            ("sharedLocation", isSharedLocation != nil),
+            ("datingAndRelationships", isDatingAndRelationships != nil),
             ("alcoholTobaccoOrDrugUseOrReferences", alcoholTobaccoOrDrugUseOrReferences != nil),
             ("contests", contests != nil),
             ("gamblingSimulated", gamblingSimulated != nil),
