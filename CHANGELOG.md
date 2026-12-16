@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.19.3] - 2026-12-16
+
 ### Fixed
 - `asc versions check-readiness` no longer reports a version ready while the Shared Location or Dating and Relationships age-rating question is unanswered. → [docs](docs/features/age-rating/README.md) ([#49](https://github.com/tddworks/asc-cli/pull/49))
 - `asc asset-placement-groups list` shows size ranges in full (e.g. `1920x1280-3840x2560`), not just the smallest, and which sizes take images or videos (`imageSizes`, `videoSizes`); CLI and REST. → [docs](docs/features/asset-library/README.md) ([#48](https://github.com/tddworks/asc-cli/pull/48))
@@ -43,7 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [0.18](docs/changelog/0.18.md) · [0.17](docs/changelog/0.17.md) · [0.16](docs/changelog/0.16.md) · [0.1](docs/changelog/0.1.md)
 
-[Unreleased]: https://github.com/tddworks/asc-cli/compare/v0.19.2...HEAD
+[Unreleased]: https://github.com/tddworks/asc-cli/compare/v0.19.3...HEAD
+[0.19.3]: https://github.com/tddworks/asc-cli/compare/v0.19.2...v0.19.3
 [0.19.2]: https://github.com/tddworks/asc-cli/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/tddworks/asc-cli/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/tddworks/asc-cli/compare/v0.18.9...v0.19.0
