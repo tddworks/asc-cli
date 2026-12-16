@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `asc asset-placement-groups list` shows size ranges in full (e.g. `1920x1280-3840x2560`), not just the smallest, and which sizes take images or videos (`imageSizes`, `videoSizes`); CLI and REST. → [docs](docs/features/asset-library/README.md) ([#48](https://github.com/tddworks/asc-cli/pull/48))
+
 ---
 
 ## [0.19.2] - 2026-11-28

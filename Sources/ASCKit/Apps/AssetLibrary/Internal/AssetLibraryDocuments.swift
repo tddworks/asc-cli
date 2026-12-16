@@ -20,14 +20,14 @@ struct PagingMeta: Decodable {
 }
 
 /// A `{"data": {"type", "id"}}` relationship linkage.
-struct LinkageDTO: Decodable {
+struct RelationshipLinkage: Decodable {
     struct Identifier: Decodable {
         let id: String
     }
     let data: Identifier?
 }
 
-struct StateDetailDTO: Decodable {
+struct ResponseStateDetail: Decodable {
     let code: String?
     let description: String?
 }
@@ -36,7 +36,7 @@ struct StateDetailDTO: Decodable {
 
 struct LibraryAssetResource: Decodable {
     struct Attributes: Decodable {
-        struct ImageAssetDTO: Decodable {
+        struct ProcessedImage: Decodable {
             let templateUrl: String?
             let width: Int?
             let height: Int?
@@ -49,16 +49,16 @@ struct LibraryAssetResource: Decodable {
         let referenceName: String?
         let specId: String?
         let state: String?
-        let stateDetails: [StateDetailDTO]?
-        let imageAsset: ImageAssetDTO?
+        let stateDetails: [ResponseStateDetail]?
+        let imageAsset: ProcessedImage?
         let uploadOperations: [UploadOperation]?
         // Videos
-        struct PreviewFrameDTO: Decodable {
+        struct PreviewFrame: Decodable {
             let state: String?
-            let image: ImageAssetDTO?
+            let image: ProcessedImage?
         }
         let previewFrameTimeCode: String?
-        let previewFrameImage: PreviewFrameDTO?
+        let previewFrameImage: PreviewFrame?
         let videoAsset: String?
     }
 
@@ -106,6 +106,16 @@ struct AssetRefDataDocument: Decodable {
             struct Dimensions: Decodable {
                 let minWidth: Int?
                 let minHeight: Int?
+                let maxWidth: Int?
+                let maxHeight: Int?
+
+                /// `"WxH"`, or `"WxH-WxH"` when the spec accepts a range.
+                var size: String? {
+                    guard let minWidth, let minHeight else { return nil }
+                    let min = "\(minWidth)x\(minHeight)"
+                    let max = "\(maxWidth ?? minWidth)x\(maxHeight ?? minHeight)"
+                    return min == max ? min : "\(min)-\(max)"
+                }
             }
             let specId: String?
             let dimensions: Dimensions?

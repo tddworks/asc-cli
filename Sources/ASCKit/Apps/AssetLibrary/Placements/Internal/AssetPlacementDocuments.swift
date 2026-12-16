@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Responses (see AssetLibraryDTOs.swift for why asc decodes its own types)
+// MARK: - Responses (see AssetLibraryDocuments.swift for why asc decodes its own types)
 
 struct AssetPlacementResource: Decodable {
     struct Attributes: Decodable {
@@ -8,16 +8,16 @@ struct AssetPlacementResource: Decodable {
         let placementType: String?
         let placementGroup: String?
         let state: String?
-        let stateDetails: [StateDetailDTO]?
+        let stateDetails: [ResponseStateDetail]?
     }
 
     struct Relationships: Decodable {
-        let image: LinkageDTO?
-        let video: LinkageDTO?
-        let appStoreVersionLocalization: LinkageDTO?
-        let appStoreVersionExperimentTreatmentLocalization: LinkageDTO?
-        let appCustomProductPageLocalization: LinkageDTO?
-        let appEventLocalization: LinkageDTO?
+        let image: RelationshipLinkage?
+        let video: RelationshipLinkage?
+        let appStoreVersionLocalization: RelationshipLinkage?
+        let appStoreVersionExperimentTreatmentLocalization: RelationshipLinkage?
+        let appCustomProductPageLocalization: RelationshipLinkage?
+        let appEventLocalization: RelationshipLinkage?
     }
 
     let id: String

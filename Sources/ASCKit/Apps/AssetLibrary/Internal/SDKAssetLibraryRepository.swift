@@ -37,13 +37,17 @@ public struct SDKAssetLibraryRepository: AssetLibraryRepository, @unchecked Send
             (catalog.placementProfileGroups ?? []).compactMap { p in p.placementProfileGroupId.map { ($0, p) } },
             uniquingKeysWith: { first, _ in first }
         )
-        let sizes = Dictionary(
-            ((catalog.imageSpecs ?? []) + (catalog.videoSpecs ?? [])).compactMap { spec -> (String, String)? in
-                guard let id = spec.specId, let w = spec.dimensions?.minWidth, let h = spec.dimensions?.minHeight else { return nil }
-                return (id, "\(w)x\(h)")
-            },
-            uniquingKeysWith: { first, _ in first }
-        )
+        func sizes(_ specs: [AssetRefDataDocument.Attributes.Spec]?) -> [String: String] {
+            Dictionary(
+                (specs ?? []).compactMap { spec in spec.specId.flatMap { id in spec.dimensions?.size.map { (id, $0) } } },
+                uniquingKeysWith: { first, _ in first }
+            )
+        }
+        let imageSizes = sizes(catalog.imageSpecs)
+        let videoSizes = sizes(catalog.videoSpecs)
+        func distinct(_ values: [String]) -> [String] {
+            values.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        }
         let features = (catalog.features ?? []).filter { requestedFeature == nil || $0.featureId == requestedFeature }
 
         var rows: [AssetPlacementGroup] = []
@@ -55,10 +59,10 @@ public struct SDKAssetLibraryRepository: AssetLibraryRepository, @unchecked Send
             for mapping in type.specMappings ?? [] {
                 guard let group = mapping.placementGroupId else { continue }
                 let profile = profiles[group]
-                var groupSizes: [String] = []
-                for size in (mapping.specs ?? []).compactMap({ sizes[$0] }) where !groupSizes.contains(size) {
-                    groupSizes.append(size)
-                }
+                let specs = mapping.specs ?? []
+                let groupImageSizes = distinct(specs.compactMap { imageSizes[$0] })
+                let groupVideoSizes = distinct(specs.compactMap { videoSizes[$0] })
+                let groupSizes = distinct(specs.compactMap { imageSizes[$0] ?? videoSizes[$0] })
                 let limits: [(feature: String?, maxCount: Int?)] = features.compactMap { feature in
                     let limit = feature.placementPolicies?
                         .first { $0.placementType == typeId }?
@@ -70,7 +74,8 @@ public struct SDKAssetLibraryRepository: AssetLibraryRepository, @unchecked Send
                     rows.append(AssetPlacementGroup(
                         id: group, placementType: placementType,
                         platform: profile?.platform, displayClass: profile?.displayClassId,
-                        feature: limit.feature, sizes: groupSizes, maxCount: limit.maxCount
+                        feature: limit.feature, sizes: groupSizes, maxCount: limit.maxCount,
+                        imageSizes: groupImageSizes, videoSizes: groupVideoSizes
                     ))
                 }
             }
