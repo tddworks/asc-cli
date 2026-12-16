@@ -87,7 +87,7 @@ asc asset-placements create --localization-id loc-1 --image-id img-2 \
   --placement-type APP_STORE_SEARCH_RESULTS_ASSET --placement-group DEFAULT_PROFILE
 ```
 
-For a video, upload with `asc asset-videos upload --file header.mov --category CREATIVE_ASSETS --wait` and place with `--video-id`. At the time of writing, App Store Connect takes a 3840x1646 header video and a 1920x1280-3840x2560 search results video, 5–30 s at 30 or 60 fps, `.mov`/`.m4v`/`.mp4`; the 5244x2950 size is for PNG images only.
+For a video, upload with `asc asset-videos upload --library-id lib-1 --file header.mov --category CREATIVE_ASSETS --wait` and place with `--video-id`. At the time of writing, App Store Connect takes a 3840x1646 header video and a 1920x1280-3840x2560 search results video, 5–30 s at 30 or 60 fps, `.mov`/`.m4v`/`.mp4`; the 5244x2950 size is for PNG images only.
 
 To swap one, `asset-placements delete` the old placement, then create the new one. Without a search results asset, the App Store shows your screenshots and previews instead.
 
