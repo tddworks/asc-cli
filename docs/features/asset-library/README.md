@@ -35,13 +35,14 @@ asc asset-placement-groups list --placement-type APP_SCREENSHOT --feature APP_ST
   "feature": "APP_STORE_VERSIONS",
   "sizes": ["1290x2796", "2796x1290"],
   "maxCount": 10,
+  "imageSizes": ["1290x2796", "2796x1290"],
   "affordances": {
     "place": "asc asset-placements create --image-id <image-id> --localization-id <localization-id> --placement-group IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE --placement-type APP_SCREENSHOT"
   }
 }
 ```
 
-Resize your file to one of `sizes` before uploading; App Store Connect matches it to a spec during processing and reports it as `specId`.
+`imageSizes` and `videoSizes` say which sizes take an image and which a video (`videoSizes` is left out when the slot takes no video); `sizes` lists both together. A size written `1920x1280-3840x2560` is a range: anything from the first to the second at that aspect ratio. Resize your file to one of them before uploading; App Store Connect matches it to a spec during processing and reports it as `specId`.
 
 ### Upload → wait → place → reorder
 
@@ -71,7 +72,7 @@ App previews work the same way with `asc asset-videos upload` (add `--preview-fr
 
 ### Header and search results assets
 
-The product page **Header** and **Search Results** assets are creative assets with one slot each (`DEFAULT_PROFILE`, max 1). Read the accepted sizes first, upload with `--category CREATIVE_ASSETS`, then place:
+The product page **Header** and **Search Results** assets are creative assets with one slot each (`DEFAULT_PROFILE`, max 1), and each takes an image or a video. Read the accepted sizes first (`Image Sizes` and `Video Sizes` columns), upload with `--category CREATIVE_ASSETS`, then place:
 
 ```bash
 asc asset-placement-groups list --placement-type PRODUCT_PAGE_HEADER_ASSET --output table        # sizes
@@ -85,6 +86,8 @@ asc asset-images upload --library-id lib-1 --file search.png --category CREATIVE
 asc asset-placements create --localization-id loc-1 --image-id img-2 \
   --placement-type APP_STORE_SEARCH_RESULTS_ASSET --placement-group DEFAULT_PROFILE
 ```
+
+For a video, upload with `asc asset-videos upload --library-id lib-1 --file header.mov --category CREATIVE_ASSETS --wait` and place with `--video-id`. At the time of writing, App Store Connect takes a 3840x1646 header video and a 1920x1280-3840x2560 search results video, 5–30 s at 30 or 60 fps, `.mov`/`.m4v`/`.mp4`; the 5244x2950 size is for PNG images only.
 
 To swap one, `asset-placements delete` the old placement, then create the new one. Without a search results asset, the App Store shows your screenshots and previews instead.
 
@@ -161,7 +164,7 @@ Migrate against a version in `PREPARE_FOR_SUBMISSION`, then verify with `asset-p
 - Group limits (`maxCount`) differ per feature — read them from `asset-placement-groups list --feature …` rather than assuming 10.
 - Placements can only be created while the parent version (or treatment) is editable. The `place` affordance can't know that; App Store Connect answers `STATE_ERROR.INVALID_STATE`.
 - A placement is fixed once created: to swap the asset, delete it, create a new one and reorder.
-- `IPHONE_DUO` placement groups exist only in the asset library — there is no screenshot set display type for them.
+- iPhone Duo screenshots go to the `IPHONE_DUO_PROFILE` group (display class `IPHONE_DUO`), which exists only in the asset library — there is no screenshot set display type for it.
 - Images, videos, placements or groups in a state or type asc doesn't know yet are left out of lists rather than failing them; update asc to see them.
 - `update` needs `--library-id` because App Store Connect's response doesn't say which library an asset belongs to.
 - asc has no command that lists custom product pages, so take the localization ID from App Store Connect or the API.

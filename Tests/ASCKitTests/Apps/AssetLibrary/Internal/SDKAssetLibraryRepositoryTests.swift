@@ -32,16 +32,20 @@ struct SDKAssetLibraryRepositoryTests {
         #expect(groups == [
             AssetPlacementGroup(id: "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", placementType: .appScreenshot,
                                 platform: "IPHONE_APP_STORE", displayClass: "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY",
-                                feature: "APP_STORE_VERSIONS", sizes: ["1290x2796", "2796x1290"], maxCount: 10),
+                                feature: "APP_STORE_VERSIONS", sizes: ["1290x2796", "2796x1290"], maxCount: 10,
+                                imageSizes: ["1290x2796", "2796x1290"]),
             AssetPlacementGroup(id: "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", placementType: .appScreenshot,
                                 platform: "IPHONE_APP_STORE", displayClass: "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY",
-                                feature: "CUSTOM_PRODUCT_PAGES", sizes: ["1290x2796", "2796x1290"], maxCount: 5),
+                                feature: "CUSTOM_PRODUCT_PAGES", sizes: ["1290x2796", "2796x1290"], maxCount: 5,
+                                imageSizes: ["1290x2796", "2796x1290"]),
             AssetPlacementGroup(id: "IPHONE_DUO_PROFILE", placementType: .appScreenshot,
                                 platform: "IPHONE_APP_STORE", displayClass: "IPHONE_DUO",
-                                feature: nil, sizes: ["1290x2796"], maxCount: nil),
+                                feature: nil, sizes: ["1290x2796"], maxCount: nil,
+                                imageSizes: ["1290x2796"]),
             AssetPlacementGroup(id: "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", placementType: .appPreview,
                                 platform: "IPHONE_APP_STORE", displayClass: "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY",
-                                feature: "APP_STORE_VERSIONS", sizes: ["886x1920"], maxCount: 3),
+                                feature: "APP_STORE_VERSIONS", sizes: ["886x1920"], maxCount: 3,
+                                videoSizes: ["886x1920"]),
         ])
     }
 
@@ -55,7 +59,8 @@ struct SDKAssetLibraryRepositoryTests {
         #expect(groups == [
             AssetPlacementGroup(id: "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", placementType: .appScreenshot,
                                 platform: "IPHONE_APP_STORE", displayClass: "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY",
-                                feature: "CUSTOM_PRODUCT_PAGES", sizes: ["1290x2796", "2796x1290"], maxCount: 5),
+                                feature: "CUSTOM_PRODUCT_PAGES", sizes: ["1290x2796", "2796x1290"], maxCount: 5,
+                                imageSizes: ["1290x2796", "2796x1290"]),
         ])
     }
 
@@ -69,6 +74,34 @@ struct SDKAssetLibraryRepositoryTests {
         #expect(stub.lastPath == "/v1/appAssetLibraryRefData")
         #expect(stub.lastQuery?.map { "\($0.0)=\($0.1 ?? "")" } == [
             "filter[placementTypes]=APP_SCREENSHOT", "filter[features]=APP_STORE_VERSIONS",
+        ])
+    }
+
+    @Test func `should show a size range and which sizes take images or videos when a slot accepts both`() async throws {
+        let stub = StubAPIClient()
+        stub.willReturn(try Self.refData("""
+        {"data":[{"type":"appAssetLibraryRefData","id":"ref","attributes":{
+          "placementProfileGroups":[{"placementProfileGroupId":"DEFAULT_PROFILE"}],
+          "imageSpecs":[
+            {"specId":"img-wide","dimensions":{"minWidth":5244,"maxWidth":5244,"minHeight":2950,"maxHeight":2950}},
+            {"specId":"img-3x2","dimensions":{"minWidth":1920,"maxWidth":3840,"minHeight":1280,"maxHeight":2560}}
+          ],
+          "videoSpecs":[
+            {"specId":"vid-3x2","dimensions":{"minWidth":1920,"maxWidth":3840,"minHeight":1280,"maxHeight":2560}}
+          ],
+          "placementTypes":[{"placementTypeId":"APP_STORE_SEARCH_RESULTS_ASSET","specMappings":[
+            {"placementGroupId":"DEFAULT_PROFILE","specs":["img-wide","img-3x2","vid-3x2"]}
+          ]}]
+        }}],"links":{"self":""}}
+        """))
+
+        let groups = try await SDKAssetLibraryRepository(client: stub).listPlacementGroups(placementType: nil, feature: nil)
+
+        #expect(groups == [
+            AssetPlacementGroup(id: "DEFAULT_PROFILE", placementType: .appStoreSearchResultsAsset,
+                                platform: nil, displayClass: nil, feature: nil,
+                                sizes: ["5244x2950", "1920x1280-3840x2560"], maxCount: nil,
+                                imageSizes: ["5244x2950", "1920x1280-3840x2560"], videoSizes: ["1920x1280-3840x2560"]),
         ])
     }
 

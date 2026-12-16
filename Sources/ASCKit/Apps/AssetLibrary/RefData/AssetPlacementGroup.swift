@@ -9,9 +9,13 @@ public struct AssetPlacementGroup: Sendable, Equatable, Identifiable {
     public let displayClass: String?
     /// The App Store feature whose limit `maxCount` is, e.g. `APP_STORE_VERSIONS`.
     public let feature: String?
-    /// Accepted pixel sizes, `"WxH"`.
+    /// Accepted pixel sizes, images and videos together: `"WxH"`, or `"WxH-WxH"` for a range.
     public let sizes: [String]
     public let maxCount: Int?
+    /// The sizes an image can have in this group.
+    public let imageSizes: [String]
+    /// The sizes a video can have in this group; empty when the group takes no video.
+    public let videoSizes: [String]
 
     public init(
         id: String,
@@ -20,7 +24,9 @@ public struct AssetPlacementGroup: Sendable, Equatable, Identifiable {
         displayClass: String?,
         feature: String?,
         sizes: [String],
-        maxCount: Int?
+        maxCount: Int?,
+        imageSizes: [String] = [],
+        videoSizes: [String] = []
     ) {
         self.id = id
         self.placementType = placementType
@@ -29,12 +35,14 @@ public struct AssetPlacementGroup: Sendable, Equatable, Identifiable {
         self.feature = feature
         self.sizes = sizes
         self.maxCount = maxCount
+        self.imageSizes = imageSizes
+        self.videoSizes = videoSizes
     }
 }
 
 extension AssetPlacementGroup: Codable {
     enum CodingKeys: String, CodingKey {
-        case id, placementType, platform, displayClass, feature, sizes, maxCount
+        case id, placementType, platform, displayClass, feature, sizes, maxCount, imageSizes, videoSizes
     }
 
     public init(from decoder: any Decoder) throws {
@@ -46,6 +54,8 @@ extension AssetPlacementGroup: Codable {
         feature = try c.decodeIfPresent(String.self, forKey: .feature)
         sizes = try c.decode([String].self, forKey: .sizes)
         maxCount = try c.decodeIfPresent(Int.self, forKey: .maxCount)
+        imageSizes = try c.decodeIfPresent([String].self, forKey: .imageSizes) ?? []
+        videoSizes = try c.decodeIfPresent([String].self, forKey: .videoSizes) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -57,15 +67,19 @@ extension AssetPlacementGroup: Codable {
         try c.encodeIfPresent(feature, forKey: .feature)
         try c.encode(sizes, forKey: .sizes)
         try c.encodeIfPresent(maxCount, forKey: .maxCount)
+        if !imageSizes.isEmpty { try c.encode(imageSizes, forKey: .imageSizes) }
+        if !videoSizes.isEmpty { try c.encode(videoSizes, forKey: .videoSizes) }
     }
 }
 
 extension AssetPlacementGroup: Presentable {
-    public static var tableHeaders: [String] { ["Type", "Group", "Platform", "Display Class", "Feature", "Sizes", "Max"] }
+    public static var tableHeaders: [String] { ["Type", "Group", "Platform", "Display Class", "Feature", "Image Sizes", "Video Sizes", "Max"] }
     public var tableRow: [String] {
         [
             placementType.rawValue, id, platform ?? "-", displayClass ?? "-", feature ?? "-",
-            sizes.joined(separator: ", "), maxCount.map(String.init) ?? "-",
+            imageSizes.isEmpty ? "-" : imageSizes.joined(separator: ", "),
+            videoSizes.isEmpty ? "-" : videoSizes.joined(separator: ", "),
+            maxCount.map(String.init) ?? "-",
         ]
     }
 }
