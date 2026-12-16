@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `asc versions check-readiness` no longer reports a version ready while the Shared Location or Dating and Relationships age-rating question is unanswered. → [docs](docs/features/age-rating/README.md)
+
 ---
 
 ## [0.19.2] - 2026-11-28
