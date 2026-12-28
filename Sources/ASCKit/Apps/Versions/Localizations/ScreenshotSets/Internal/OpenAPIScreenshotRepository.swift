@@ -11,11 +11,20 @@ public struct SDKScreenshotRepository: ScreenshotRepository, @unchecked Sendable
     }
 
     public func listScreenshotSets(localizationId: String) async throws -> [ASCKit.AppScreenshotSet] {
-        let request = APIEndpoint.v1.appStoreVersionLocalizations.id(localizationId).appScreenshotSets.get(
+        let sdk = APIEndpoint.v1.appStoreVersionLocalizations.id(localizationId).appScreenshotSets.get(
             parameters: .init(include: [.appScreenshots])
         )
-        let response = try await client.request(request)
-        return response.data.map { mapScreenshotSet($0, localizationId: localizationId) }
+        let response = try await client.request(
+            Request<ScreenshotSetsDocument>(path: sdk.path, method: "GET", query: sdk.query, id: "appStoreVersionLocalizations_appScreenshotSets_getToManyRelated")
+        )
+        return response.data.map { set in
+            screenshotSet(
+                id: set.id,
+                localizationId: localizationId,
+                displayType: set.attributes?.screenshotDisplayType,
+                count: set.relationships?.appScreenshots?.data?.count
+            )
+        }
     }
 
     public func listScreenshots(setId: String) async throws -> [ASCKit.AppScreenshot] {
@@ -26,7 +35,9 @@ public struct SDKScreenshotRepository: ScreenshotRepository, @unchecked Sendable
 
     public func createScreenshotSet(localizationId: String, displayType: ASCKit.ScreenshotDisplayType) async throws -> ASCKit.AppScreenshotSet {
         guard let sdkDisplayType = AppStoreConnect_Swift_SDK.ScreenshotDisplayType(rawValue: displayType.rawValue) else {
-            throw ASCKit.APIError.unknown("Unsupported display type: \(displayType.rawValue)")
+            throw ASCKit.APIError.unknown(
+                "asc can't create a screenshot set for \(displayType.rawValue). Upload through the asset library instead: `asc asset-images upload`, then `asc asset-placements create`."
+            )
         }
         let body = AppScreenshotSetCreateRequest(
             data: .init(
@@ -38,7 +49,12 @@ public struct SDKScreenshotRepository: ScreenshotRepository, @unchecked Sendable
             )
         )
         let response = try await client.request(APIEndpoint.v1.appScreenshotSets.post(body))
-        return mapScreenshotSet(response.data, localizationId: localizationId)
+        return screenshotSet(
+            id: response.data.id,
+            localizationId: localizationId,
+            displayType: response.data.attributes?.screenshotDisplayType?.rawValue,
+            count: response.data.relationships?.appScreenshots?.data?.count
+        )
     }
 
     public func uploadScreenshot(setId: String, fileURL: URL) async throws -> ASCKit.AppScreenshot {
@@ -82,19 +98,17 @@ public struct SDKScreenshotRepository: ScreenshotRepository, @unchecked Sendable
         try await client.request(APIEndpoint.v1.appScreenshots.id(screenshotId).delete)
     }
 
-    private func mapScreenshotSet(
-        _ sdkSet: AppStoreConnect_Swift_SDK.AppScreenshotSet,
-        localizationId: String
+    private func screenshotSet(
+        id: String,
+        localizationId: String,
+        displayType: String?,
+        count: Int?
     ) -> ASCKit.AppScreenshotSet {
-        let displayType = ASCKit.ScreenshotDisplayType(
-            rawValue: sdkSet.attributes?.screenshotDisplayType?.rawValue ?? ""
-        ) ?? .iphone67
-        let count = sdkSet.relationships?.appScreenshots?.data?.count ?? 0
-        return ASCKit.AppScreenshotSet(
-            id: sdkSet.id,
+        ASCKit.AppScreenshotSet(
+            id: id,
             localizationId: localizationId,
-            screenshotDisplayType: displayType,
-            screenshotsCount: count,
+            screenshotDisplayType: .init(reported: displayType ?? "UNKNOWN"),
+            screenshotsCount: count ?? 0,
             repo: self
         )
     }

@@ -1,41 +1,69 @@
-public enum ScreenshotDisplayType: String, Sendable, Equatable, Hashable, CaseIterable, Codable {
+/// The device a screenshot set is for, under App Store Connect's name.
+///
+/// A struct rather than an enum: App Store Connect sends names for new devices before asc
+/// (or Apple's documentation) lists them, and a set must keep its real name.
+public struct ScreenshotDisplayType: RawRepresentable, Sendable, Equatable, Hashable, CaseIterable, Codable {
+    public let rawValue: String
+
+    /// A display type asc knows; `nil` for any other name, so a typo is refused.
+    public init?(rawValue: String) {
+        guard let known = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = known
+    }
+
+    /// The name App Store Connect reported, known to asc or not.
+    public init(reported name: String) {
+        rawValue = name
+    }
+
     // iPhone
-    case iphone67 = "APP_IPHONE_67"
-    case iphone65 = "APP_IPHONE_65"
-    case iphone61 = "APP_IPHONE_61"
-    case iphone58 = "APP_IPHONE_58"
-    case iphone55 = "APP_IPHONE_55"
-    case iphone47 = "APP_IPHONE_47"
-    case iphone40 = "APP_IPHONE_40"
-    case iphone35 = "APP_IPHONE_35"
+    public static let iphone67 = ScreenshotDisplayType(reported: "APP_IPHONE_67")
+    public static let iphone65 = ScreenshotDisplayType(reported: "APP_IPHONE_65")
+    public static let iphone61 = ScreenshotDisplayType(reported: "APP_IPHONE_61")
+    public static let iphone58 = ScreenshotDisplayType(reported: "APP_IPHONE_58")
+    public static let iphone55 = ScreenshotDisplayType(reported: "APP_IPHONE_55")
+    public static let iphone47 = ScreenshotDisplayType(reported: "APP_IPHONE_47")
+    public static let iphone40 = ScreenshotDisplayType(reported: "APP_IPHONE_40")
+    public static let iphone35 = ScreenshotDisplayType(reported: "APP_IPHONE_35")
+    /// Sent by App Store Connect but missing from its documentation; upload to it through the asset library.
+    public static let iphoneDuo = ScreenshotDisplayType(reported: "APP_IPHONE_DUO")
     // iPad
-    case ipadPro3gen129 = "APP_IPAD_PRO_3GEN_129"
-    case ipadPro3gen11 = "APP_IPAD_PRO_3GEN_11"
-    case ipadPro129 = "APP_IPAD_PRO_129"
-    case iPad105 = "APP_IPAD_105"
-    case iPad97 = "APP_IPAD_97"
+    public static let ipadPro3gen129 = ScreenshotDisplayType(reported: "APP_IPAD_PRO_3GEN_129")
+    public static let ipadPro3gen11 = ScreenshotDisplayType(reported: "APP_IPAD_PRO_3GEN_11")
+    public static let ipadPro129 = ScreenshotDisplayType(reported: "APP_IPAD_PRO_129")
+    public static let iPad105 = ScreenshotDisplayType(reported: "APP_IPAD_105")
+    public static let iPad97 = ScreenshotDisplayType(reported: "APP_IPAD_97")
     // Other platforms
-    case desktop = "APP_DESKTOP"
-    case watchUltra = "APP_WATCH_ULTRA"
-    case watchSeries10 = "APP_WATCH_SERIES_10"
-    case watchSeries7 = "APP_WATCH_SERIES_7"
-    case watchSeries4 = "APP_WATCH_SERIES_4"
-    case watchSeries3 = "APP_WATCH_SERIES_3"
-    case appleTV = "APP_APPLE_TV"
-    case appleVisionPro = "APP_APPLE_VISION_PRO"
+    public static let desktop = ScreenshotDisplayType(reported: "APP_DESKTOP")
+    public static let watchUltra = ScreenshotDisplayType(reported: "APP_WATCH_ULTRA")
+    public static let watchSeries10 = ScreenshotDisplayType(reported: "APP_WATCH_SERIES_10")
+    public static let watchSeries7 = ScreenshotDisplayType(reported: "APP_WATCH_SERIES_7")
+    public static let watchSeries4 = ScreenshotDisplayType(reported: "APP_WATCH_SERIES_4")
+    public static let watchSeries3 = ScreenshotDisplayType(reported: "APP_WATCH_SERIES_3")
+    public static let appleTV = ScreenshotDisplayType(reported: "APP_APPLE_TV")
+    public static let appleVisionPro = ScreenshotDisplayType(reported: "APP_APPLE_VISION_PRO")
     // iMessage
-    case imessageIphone67 = "IMESSAGE_APP_IPHONE_67"
-    case imessageIphone65 = "IMESSAGE_APP_IPHONE_65"
-    case imessageIphone61 = "IMESSAGE_APP_IPHONE_61"
-    case imessageIphone58 = "IMESSAGE_APP_IPHONE_58"
-    case imessageIphone55 = "IMESSAGE_APP_IPHONE_55"
-    case imessageIphone47 = "IMESSAGE_APP_IPHONE_47"
-    case imessageIphone40 = "IMESSAGE_APP_IPHONE_40"
-    case imessageIpadPro3gen129 = "IMESSAGE_APP_IPAD_PRO_3GEN_129"
-    case imessageIpadPro3gen11 = "IMESSAGE_APP_IPAD_PRO_3GEN_11"
-    case imessageIpadPro129 = "IMESSAGE_APP_IPAD_PRO_129"
-    case imessageIPad105 = "IMESSAGE_APP_IPAD_105"
-    case imessageIPad97 = "IMESSAGE_APP_IPAD_97"
+    public static let imessageIphone67 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_67")
+    public static let imessageIphone65 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_65")
+    public static let imessageIphone61 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_61")
+    public static let imessageIphone58 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_58")
+    public static let imessageIphone55 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_55")
+    public static let imessageIphone47 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_47")
+    public static let imessageIphone40 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPHONE_40")
+    public static let imessageIpadPro3gen129 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPAD_PRO_3GEN_129")
+    public static let imessageIpadPro3gen11 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPAD_PRO_3GEN_11")
+    public static let imessageIpadPro129 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPAD_PRO_129")
+    public static let imessageIPad105 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPAD_105")
+    public static let imessageIPad97 = ScreenshotDisplayType(reported: "IMESSAGE_APP_IPAD_97")
+
+    public static let allCases: [ScreenshotDisplayType] = [
+        .iphone67, .iphone65, .iphone61, .iphone58, .iphone55, .iphone47, .iphone40, .iphone35,
+        .iphoneDuo, .ipadPro3gen129, .ipadPro3gen11, .ipadPro129, .iPad105, .iPad97, .desktop,
+        .watchUltra, .watchSeries10, .watchSeries7, .watchSeries4, .watchSeries3, .appleTV,
+        .appleVisionPro, .imessageIphone67, .imessageIphone65, .imessageIphone61, .imessageIphone58,
+        .imessageIphone55, .imessageIphone47, .imessageIphone40, .imessageIpadPro3gen129,
+        .imessageIpadPro3gen11, .imessageIpadPro129, .imessageIPad105, .imessageIPad97,
+    ]
 
     public enum DeviceCategory: String, Sendable, Equatable, CaseIterable {
         case iPhone, iPad, mac, watch, appleTV, appleVisionPro, iMessage
@@ -74,6 +102,7 @@ public enum ScreenshotDisplayType: String, Sendable, Equatable, Hashable, CaseIt
         case .iphone47: return "iPhone 4.7\""
         case .iphone40: return "iPhone 4.0\""
         case .iphone35: return "iPhone 3.5\""
+        case .iphoneDuo: return "iPhone Duo"
         case .ipadPro3gen129: return "iPad Pro 12.9\" (3rd gen)"
         case .ipadPro3gen11: return "iPad Pro 11\" (3rd gen)"
         case .ipadPro129: return "iPad Pro 12.9\""
@@ -99,6 +128,7 @@ public enum ScreenshotDisplayType: String, Sendable, Equatable, Hashable, CaseIt
         case .imessageIpadPro129: return "iMessage iPad Pro 12.9\""
         case .imessageIPad105: return "iMessage iPad 10.5\""
         case .imessageIPad97: return "iMessage iPad 9.7\""
+        default: return rawValue
         }
     }
 }

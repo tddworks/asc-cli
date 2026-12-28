@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `asc versions check-readiness`, `screenshot-sets list` and `screenshots import` no longer fail on an app with iPhone Duo screenshots; a device asc doesn't know yet shows under Apple's own name, over CLI and REST. → [docs](docs/features/screenshots/README.md)
+
 ---
 
 ## [0.19.3] - 2026-12-16

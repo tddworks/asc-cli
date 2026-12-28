@@ -69,7 +69,7 @@ extension AppScreenshotSet: Codable {
         self.init(
             id: try c.decode(String.self, forKey: .id),
             localizationId: try c.decode(String.self, forKey: .localizationId),
-            screenshotDisplayType: try c.decode(ScreenshotDisplayType.self, forKey: .screenshotDisplayType),
+            screenshotDisplayType: ScreenshotDisplayType(reported: try c.decode(String.self, forKey: .screenshotDisplayType)),
             screenshotsCount: try c.decode(Int.self, forKey: .screenshotsCount)
         )
     }

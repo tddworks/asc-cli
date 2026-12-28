@@ -1,4 +1,5 @@
 @preconcurrency import AppStoreConnect_Swift_SDK
+import Foundation
 import Testing
 @testable import ASCKit
 
@@ -25,69 +26,64 @@ struct SDKScreenshotRepositoryTests {
 
     // MARK: - listScreenshotSets
 
-    @Test func `listScreenshotSets injects localizationId into each set`() async throws {
-        let stub = StubAPIClient()
-        stub.willReturn(AppScreenshotSetsResponse(
-            data: [
-                AppScreenshotSet(
-                    type: .appScreenshotSets,
-                    id: "set-1",
-                    attributes: .init(screenshotDisplayType: .appIphone67)
-                ),
-                AppScreenshotSet(
-                    type: .appScreenshotSets,
-                    id: "set-2",
-                    attributes: .init(screenshotDisplayType: .appIpadPro3gen129)
-                ),
-            ],
-            links: .init(this: "")
-        ))
-
-        let repo = SDKScreenshotRepository(client: stub)
-        let result = try await repo.listScreenshotSets(localizationId: "loc-99")
-
-        #expect(result.count == 2)
-        #expect(result.allSatisfy { $0.localizationId == "loc-99" })
+    /// `GET /v1/appStoreVersionLocalizations/{id}/appScreenshotSets?include=appScreenshots`, trimmed.
+    private func setsResponse(_ sets: (id: String, displayType: String, screenshotIds: [String])...) -> String {
+        let data = sets.map { set in
+            let shots = set.screenshotIds.map { #"{"type":"appScreenshots","id":"\#($0)"}"# }.joined(separator: ",")
+            return """
+            {"type":"appScreenshotSets","id":"\(set.id)",
+             "attributes":{"screenshotDisplayType":"\(set.displayType)"},
+             "relationships":{"appScreenshots":{"data":[\(shots)]}}}
+            """
+        }
+        return #"{"data":[\#(data.joined(separator: ","))],"links":{"self":""}}"#
     }
 
-    @Test func `listScreenshotSets injects repo into returned sets`() async throws {
+    @Test func `should list every screenshot set when one is for iPhone Duo`() async throws {
         let stub = StubAPIClient()
-        stub.willReturn(AppScreenshotSetsResponse(
-            data: [
-                AppScreenshotSet(
-                    type: .appScreenshotSets,
-                    id: "set-1",
-                    attributes: .init(screenshotDisplayType: .appIphone67)
-                ),
-            ],
-            links: .init(this: "")
+        stub.willReturnJSON(setsResponse(
+            ("set-1", "APP_IPHONE_DUO", ["shot-1", "shot-2"]),
+            ("set-2", "APP_IPHONE_67", ["shot-3"])
         ))
 
-        let repo = SDKScreenshotRepository(client: stub)
-        let result = try await repo.listScreenshotSets(localizationId: "loc-1")
+        let sets = try await SDKScreenshotRepository(client: stub).listScreenshotSets(localizationId: "loc-1")
 
-        // A set with repo injected does not throw "requires a repository"
-        let screenshots = try await result[0].importScreenshots(entries: [], imageURLs: [:])
+        #expect(sets.map(\.tableRow) == [["set-1", "APP_IPHONE_DUO", "2"], ["set-2", "APP_IPHONE_67", "1"]])
+        #expect(sets.map(\.displayTypeName) == ["iPhone Duo", "iPhone 6.7\""])
+    }
+
+    @Test func `should show a screenshot set under Apple's own name when asc doesn't know the device yet`() async throws {
+        let stub = StubAPIClient()
+        stub.willReturnJSON(setsResponse(("set-1", "APP_IPHONE_FUTURE", ["shot-1"])))
+
+        let sets = try await SDKScreenshotRepository(client: stub).listScreenshotSets(localizationId: "loc-1")
+
+        #expect(sets.map(\.tableRow) == [["set-1", "APP_IPHONE_FUTURE", "1"]])
+        #expect(sets.map(\.displayTypeName) == ["APP_IPHONE_FUTURE"])
+        // Its JSON reads back as the same set
+        let decoded = try JSONDecoder().decode(ASCKit.AppScreenshotSet.self, from: JSONEncoder().encode(sets[0]))
+        #expect(decoded == sets[0])
+    }
+
+    @Test func `should say which localization each screenshot set belongs to`() async throws {
+        let stub = StubAPIClient()
+        stub.willReturnJSON(setsResponse(("set-1", "APP_IPHONE_67", []), ("set-2", "APP_IPAD_PRO_3GEN_129", [])))
+
+        let sets = try await SDKScreenshotRepository(client: stub).listScreenshotSets(localizationId: "loc-99")
+
+        #expect(sets.map(\.localizationId) == ["loc-99", "loc-99"])
+        #expect(sets.map(\.screenshotDisplayType) == [.iphone67, .ipadPro3gen129])
+    }
+
+    @Test func `should accept an import into a listed screenshot set`() async throws {
+        let stub = StubAPIClient()
+        stub.willReturnJSON(setsResponse(("set-1", "APP_IPHONE_67", [])))
+
+        let sets = try await SDKScreenshotRepository(client: stub).listScreenshotSets(localizationId: "loc-1")
+
+        // A set without its repository throws "requires a repository"
+        let screenshots = try await sets[0].importScreenshots(entries: [], imageURLs: [:])
         #expect(screenshots.isEmpty)
-    }
-
-    @Test func `listScreenshotSets maps screenshotDisplayType from SDK attributes`() async throws {
-        let stub = StubAPIClient()
-        stub.willReturn(AppScreenshotSetsResponse(
-            data: [
-                AppScreenshotSet(
-                    type: .appScreenshotSets,
-                    id: "set-1",
-                    attributes: .init(screenshotDisplayType: .appIphone67)
-                ),
-            ],
-            links: .init(this: "")
-        ))
-
-        let repo = SDKScreenshotRepository(client: stub)
-        let result = try await repo.listScreenshotSets(localizationId: "loc-1")
-
-        #expect(result[0].screenshotDisplayType == .iphone67)
     }
 
     // MARK: - listScreenshots
