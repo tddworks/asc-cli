@@ -164,7 +164,7 @@ Migrate against a version in `PREPARE_FOR_SUBMISSION`, then verify with `asset-p
 - Group limits (`maxCount`) differ per feature — read them from `asset-placement-groups list --feature …` rather than assuming 10.
 - Placements can only be created while the parent version (or treatment) is editable. The `place` affordance can't know that; App Store Connect answers `STATE_ERROR.INVALID_STATE`.
 - A placement is fixed once created: to swap the asset, delete it, create a new one and reorder.
-- iPhone Duo screenshots go to the `IPHONE_DUO_PROFILE` group (display class `IPHONE_DUO`), which exists only in the asset library — there is no screenshot set display type for it.
+- iPhone Duo screenshots go to the `IPHONE_DUO_PROFILE` group (display class `IPHONE_DUO`), uploaded through the asset library only. `asc screenshot-sets list` shows them as `APP_IPHONE_DUO`, a display type App Store Connect sends but doesn't document; asc can't create a set for it.
 - Images, videos, placements or groups in a state or type asc doesn't know yet are left out of lists rather than failing them; update asc to see them.
 - `update` needs `--library-id` because App Store Connect's response doesn't say which library an asset belongs to.
 - asc has no command that lists custom product pages, so take the localization ID from App Store Connect or the API.

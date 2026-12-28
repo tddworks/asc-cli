@@ -83,6 +83,7 @@ struct ScreenshotDisplayTypeTests {
             // iPhone
             "iPhone 6.7\"", "iPhone 6.5\"", "iPhone 6.1\"", "iPhone 5.8\"",
             "iPhone 5.5\"", "iPhone 4.7\"", "iPhone 4.0\"", "iPhone 3.5\"",
+            "iPhone Duo",
             // iPad
             "iPad Pro 12.9\" (3rd gen)", "iPad Pro 11\" (3rd gen)",
             "iPad Pro 12.9\"", "iPad 10.5\"", "iPad 9.7\"",

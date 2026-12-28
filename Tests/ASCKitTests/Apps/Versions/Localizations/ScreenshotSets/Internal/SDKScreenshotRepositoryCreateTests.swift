@@ -61,4 +61,15 @@ struct SDKScreenshotRepositoryCreateTests {
 
         #expect(result.screenshotDisplayType == .ipadPro3gen11)
     }
+
+    @Test func `should point to the asset library when creating a screenshot set for iPhone Duo`() async throws {
+        let duo: ASCKit.ScreenshotDisplayType? = .init(rawValue: "APP_IPHONE_DUO")
+        let displayType = try #require(duo)
+        let repo = SDKScreenshotRepository(client: StubAPIClient())
+        let expected = ASCKit.APIError.unknown("asc can't create a screenshot set for APP_IPHONE_DUO. Upload through the asset library instead: `asc asset-images upload`, then `asc asset-placements create`.")
+
+        await #expect(throws: expected) {
+            try await repo.createScreenshotSet(localizationId: "loc-1", displayType: displayType)
+        }
+    }
 }
