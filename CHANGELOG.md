@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.19.4] - 2026-12-28
+
 ### Changed
 - **Breaking (library):** `ScreenshotDisplayType` is a string-backed struct, not an enum, so it can hold a device asc doesn't know yet. A `switch` over it needs a `default`; plugins that use it need a rebuild. ([#50](https://github.com/tddworks/asc-cli/pull/50))
 
@@ -53,7 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [0.18](docs/changelog/0.18.md) · [0.17](docs/changelog/0.17.md) · [0.16](docs/changelog/0.16.md) · [0.1](docs/changelog/0.1.md)
 
-[Unreleased]: https://github.com/tddworks/asc-cli/compare/v0.19.3...HEAD
+[Unreleased]: https://github.com/tddworks/asc-cli/compare/v0.19.4...HEAD
+[0.19.4]: https://github.com/tddworks/asc-cli/compare/v0.19.3...v0.19.4
 [0.19.3]: https://github.com/tddworks/asc-cli/compare/v0.19.2...v0.19.3
 [0.19.2]: https://github.com/tddworks/asc-cli/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/tddworks/asc-cli/compare/v0.19.0...v0.19.1
